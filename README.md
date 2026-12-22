@@ -207,6 +207,36 @@ default the DP output's colour and HDR registers. It only reads.
 Write your own stock dumps back the same way (`install-blob vl103-stock.bin …`,
 `contrib/rtkisp.py <bus> write rtd2142-stock.bin`).
 
+### macOS (Apple Silicon)
+
+Both chips can be dumped, patched, flashed, and verified natively on Apple Silicon macOS
+without `fwupd` or Linux:
+
+```sh
+brew install sdcc libusb
+```
+
+- **VL103** (`contrib/vli_macos.py`, libusb vendor SPI via VL817):
+
+```sh
+contrib/vli_macos.py info
+contrib/vli_macos.py dump vl103-stock.bin
+python3 -m switch2_hub_patcher vl103 vl103-stock.bin vl103-patched.bin
+contrib/vli_macos.py write vl103-patched.bin
+```
+
+- **RTD2142** (`contrib/rtkisp_macos.py`, `IOAVService` DP AUX I²C on `DCPAVServiceProxy`,
+  with a monitor connected to the hub):
+
+```sh
+contrib/rtkisp_macos.py peek
+contrib/rtkisp_macos.py read rtd2142-stock.bin
+python3 -m switch2_hub_patcher rtd2142 rtd2142-stock.bin rtd2142-patched.bin
+contrib/rtkisp_macos.py write rtd2142-patched.bin --diff-from rtd2142-stock.bin
+```
+
+Unplug and replug the hub after `read` and after `write`.
+
 ### Checking files
 
 ```sh
